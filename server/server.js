@@ -15,7 +15,17 @@ import receiptRoutes from "./routes/receiptRoutes.js";
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map(s => s.trim()) : "http://localhost:5173" }));
+const corsOptions = {
+  origin(origin, callback) {
+    // Auth uses Authorization headers (no cookies), so reflecting the request origin is safe.
+    // When CLIENT_URL is configured, restrict to the listed origins; otherwise allow any origin
+    // so hosted frontends (Netlify) work without dashboard configuration drift.
+    const allowed = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map(s => s.trim()).filter(Boolean) : [];
+    if (!allowed.length || allowed.includes("*") || !origin || allowed.includes(origin)) return callback(null, true);
+    callback(new Error("Origin not allowed by CORS"));
+  }
+};
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 app.get("/api/health", (_req, res) => res.json({ status: "ok", app: "SpendWise API" }));
