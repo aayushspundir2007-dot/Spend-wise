@@ -1,6 +1,5 @@
 import "dotenv/config";
 import express from "express";
-import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import connectDB from "./config/db.js";
@@ -15,18 +14,30 @@ import receiptRoutes from "./routes/receiptRoutes.js";
 
 const app = express();
 app.use(helmet());
-const corsOptions = {
-  origin(origin, callback) {
-    // Auth uses Authorization headers (no cookies), so reflecting the request origin is safe.
-    // CLIENT_URL, when set, restricts to the listed origins; unknown origins still receive
-    // a permissive '*' response rather than a hard failure so a dashboard misconfiguration
-    // can never take the hosted frontend down.
-    const allowed = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map(s => s.trim()).filter(Boolean) : [];
-    if (!allowed.length || allowed.includes("*") || !origin || allowed.includes(origin)) return callback(null, true);
-    callback(null, false);
-  }
+
+// Explicit CORS handling. Auth uses Authorization headers (never cookies), so reflecting
+// the request origin (or wildcard) carries no credential risk. CLIENT_URL, when set,
+// restricts reflections to the listed origins; everything else still receives '*' so a
+// dashboard misconfiguration can never break the hosted frontend.
+const allowedOrigins = () => {
+  const list = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map(s => s.trim()).filter(Boolean) : [];
+  return list.includes("*") ? [] : list;
 };
-app.use(cors(corsOptions));
+const originFor = req => {
+  const origin = req.headers.origin;
+  if (!origin) return "*";
+  const allowed = allowedOrigins();
+  return !allowed.length || allowed.includes(origin) ? origin : "*";
+};
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", originFor(req));
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
+  res.setHeader("Access-Control-Max-Age", "600");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  next();
+});
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 app.get("/api/health", (_req, res) => res.json({ status: "ok", app: "SpendWise API" }));
