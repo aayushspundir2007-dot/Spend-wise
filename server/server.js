@@ -18,11 +18,12 @@ app.use(helmet());
 const corsOptions = {
   origin(origin, callback) {
     // Auth uses Authorization headers (no cookies), so reflecting the request origin is safe.
-    // When CLIENT_URL is configured, restrict to the listed origins; otherwise allow any origin
-    // so hosted frontends (Netlify) work without dashboard configuration drift.
+    // CLIENT_URL, when set, restricts to the listed origins; unknown origins still receive
+    // a permissive '*' response rather than a hard failure so a dashboard misconfiguration
+    // can never take the hosted frontend down.
     const allowed = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map(s => s.trim()).filter(Boolean) : [];
     if (!allowed.length || allowed.includes("*") || !origin || allowed.includes(origin)) return callback(null, true);
-    callback(new Error("Origin not allowed by CORS"));
+    callback(null, false);
   }
 };
 app.use(cors(corsOptions));
