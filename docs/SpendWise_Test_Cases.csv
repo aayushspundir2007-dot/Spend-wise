@@ -1,0 +1,73 @@
+Test ID,Module,Test case,Preconditions / test data,Expected result,Automation file
+TC01,auth,Register valid user,Unique email and password >= 8 chars,201 with token and user profile,tests/auth.test.js
+TC02,auth,Duplicate email,Existing registered email,409 conflict,tests/auth.test.js
+TC03,auth,Invalid email format,Malformed email string,400,tests/auth.test.js
+TC04,auth,Weak password,Password shorter than 8 characters,400,tests/auth.test.js
+TC04b,auth,Missing registration fields,Empty JSON body,400,tests/auth.test.js
+TC05,auth,Valid login,Existing user credentials,200 with JWT,tests/auth.test.js
+TC06,auth,Invalid password,Existing email with wrong password,401,tests/auth.test.js
+TC07,auth,Empty login fields,Empty JSON body,401,tests/auth.test.js
+TC07b,auth,Unknown email login,Non-existent email,401 with identical message to wrong-password case,tests/auth.test.js
+TC08,auth,Protected route without token,No Authorization header,401,tests/auth.test.js
+TC09,auth,Get current user,Valid JWT,Own profile without password field,tests/auth.test.js
+TC10,transactions,Add expense,Positive expense payload,201 with type expense,tests/transactions.test.js
+TC11,transactions,Add income,Positive income payload,201 with type income,tests/transactions.test.js
+TC12,transactions,Zero amount,amount=0,400,tests/transactions.test.js
+TC13,transactions,Negative amount,amount=-10,400,tests/transactions.test.js
+TC13b,transactions,Non-numeric amount,amount=abc,400,tests/transactions.test.js
+TC14,transactions,Invalid transaction type,type=transfer,400,tests/transactions.test.js
+TC14b,transactions,Missing title,No title field,400,tests/transactions.test.js
+TC14c,transactions,Invalid date,date=not-a-date,400,tests/transactions.test.js
+TC15,transactions,List transactions,Valid JWT,Array containing created items,tests/transactions.test.js
+TC16,transactions,Search transaction,Unique title marker,Only matching titles returned,tests/transactions.test.js
+TC17,transactions,Filter by type,type=expense query,Expense records only,tests/transactions.test.js
+TC17b,transactions,Filter by category,category=Transport query,Matching category only,tests/transactions.test.js
+TC17c,transactions,Invalid type filter value,type=transfer query,400,tests/transactions.test.js
+TC18,transactions,Update transaction,Own transaction ID,Updated title and amount returned,tests/transactions.test.js
+TC19,transactions,Delete transaction,Own transaction ID,200 and record absent afterwards,tests/transactions.test.js
+TC20,transactions,Transactions require auth,No token,401,tests/transactions.test.js
+TC21,transactions,List isolation,Second user token,Other user records absent,tests/transactions.test.js
+TC22,transactions,Cross-user delete,Other user transaction ID,404,tests/transactions.test.js
+TC22b,transactions,Update unknown transaction,Non-existent ObjectId,404,tests/transactions.test.js
+TC23,budgets,Create budget,Category and positive limit,201 with spent/percent/status fields,tests/budgets.test.js
+TC24,budgets,List budgets,Valid JWT with month param,Array containing created budget,tests/budgets.test.js
+TC24b,budgets,Update existing category budget,Same category re-posted with new limit,200 with single budget and new limit,tests/budgets.test.js
+TC25,budgets,Zero budget limit,limit=0,400,tests/budgets.test.js
+TC25b,budgets,Invalid month format,month=2026-1,400,tests/budgets.test.js
+TC26,budgets,Budget requires auth,No token,401,tests/budgets.test.js
+TC27,budgets,Budget usage reflects spending,Expenses in budgeted category,Correct spent percent and ok status,tests/budgets.test.js
+TC27b,budgets,80% threshold warning,Spending 80-99% of limit,Status warning,tests/budgets.test.js
+TC27c,budgets,Exceeded budget,Spending above limit,Status exceeded,tests/budgets.test.js
+TC28,budgets,Cross-user budget access,Second user token,List isolation and 404 on delete,tests/budgets.test.js
+TC28b,budgets,Delete own budget,Own budget ID,200,tests/budgets.test.js
+TC29,goals,Create savings goal,Valid target and saved amount,201 with returned progress,tests/goals.test.js
+TC30,goals,List savings goals,Valid JWT,Array containing created goal,tests/goals.test.js
+TC31,goals,Invalid goal payloads,Negative or zero target / negative saved / missing title,400 for each parameterized case,tests/goals.test.js
+TC32,goals,Update saved amount,Existing goal,currentAmount updated,tests/goals.test.js
+TC32b,goals,Negative saved amount update,currentAmount=-100,400,tests/goals.test.js
+TC33,goals,Delete goal,Own goal ID,200 and record absent afterwards,tests/goals.test.js
+TC33b,goals,Goals auth and isolation,No token or second user,401 isolation and 404,tests/goals.test.js
+TC34,analytics,Analytics requires auth,No token,401,tests/analytics.test.js
+TC35,analytics,Analytics response structure,Valid JWT,All summary fields present,tests/analytics.test.js
+TC36,analytics,Dashboard math,Seeded income and expenses,Exact income expense balance and savings rate,tests/analytics.test.js
+TC39b,analytics,Spending categories aggregation,Seeded category expenses,Correct per-category totals,tests/analytics.test.js
+TC39c,analytics,Monthly series,Seeded current-month income,Current month total present,tests/analytics.test.js
+TC36b,analytics,AI insights require auth,No token,401,tests/analytics.test.js
+TC37,analytics,AI insights response,Valid JWT with seeded expense,Non-empty insights plus data block,tests/analytics.test.js
+TC38,analytics,Health endpoint,API running,status=ok,tests/analytics.test.js
+TC39d,security,Invalid JWT,Malformed token,401,tests/security.test.js
+TC40,security,Malformed auth header,Non-Bearer header,401,tests/security.test.js
+TC41,security,Unknown API route,Invalid route,404 JSON,tests/security.test.js
+TC42,security,Cross-user transaction access,Second user token,Read isolation and update/delete 404,tests/security.test.js
+TC42b,security,Cross-user budget access,Second user token,Write/delete 404 and list isolation,tests/security.test.js
+TC42c,security,Cross-user goal access,Second user token,Update/delete 404,tests/security.test.js
+TC42d,security,Report and receipt endpoints auth,No token,401 for monthly export and receipt parse,tests/security.test.js
+TC43,reports,Monthly report structure,Valid JWT,All report fields present,tests/reports.test.js
+TC43b,reports,Monthly report math and budget statuses,Seeded transactions and budgets,Exact totals and exceeded/warning budgets flagged,tests/reports.test.js
+TC43c,reports,Invalid month query,month=bad,400,tests/reports.test.js
+TC44,reports,CSV export,Seeded transaction,CSV headers rows and summary totals,tests/reports.test.js
+TC44b,reports,Excel export,Seeded transaction,Spreadsheet payload with worksheet,tests/reports.test.js
+TC44c,reports,Unsupported export format,format=pdf,400,tests/reports.test.js
+TC45,reports,Receipt text parse,Receipt text with total and date,Correct amount date and merchant,tests/reports.test.js
+TC45b,reports,Receipt parse validation,Empty text,400,tests/reports.test.js
+TC45c,reports,OCR behaviour,Missing image or unconfigured AI key,400 or honest 503 without fake success,tests/reports.test.js

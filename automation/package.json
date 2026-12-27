@@ -1,0 +1,17 @@
+{
+  "name": "spendwise-automation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SpendWise API test automation (Node.js built-in test runner)",
+  "scripts": {
+    "test": "node --env-file-if-exists=.env --test tests/",
+    "test:auth": "node --env-file-if-exists=.env --test tests/auth.test.js",
+    "test:transactions": "node --env-file-if-exists=.env --test tests/transactions.test.js",
+    "test:budgets": "node --env-file-if-exists=.env --test tests/budgets.test.js",
+    "test:goals": "node --env-file-if-exists=.env --test tests/goals.test.js",
+    "test:analytics": "node --env-file-if-exists=.env --test tests/analytics.test.js",
+    "test:security": "node --env-file-if-exists=.env --test tests/security.test.js",
+    "test:reports": "node --env-file-if-exists=.env --test tests/reports.test.js"
+  }
+}

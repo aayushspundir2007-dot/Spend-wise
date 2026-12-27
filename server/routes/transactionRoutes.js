@@ -1,0 +1,11 @@
+import { Router } from "express";
+import auth from "../middleware/auth.js";
+import { listTransactions, createTransaction, updateTransaction, deleteTransaction } from "../controllers/transactionController.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+const router = Router();
+router.use(auth);
+router.get("/", asyncHandler(listTransactions));
+router.post("/", asyncHandler(createTransaction));
+router.put("/:id", asyncHandler(updateTransaction));
+router.delete("/:id", asyncHandler(deleteTransaction));
+export default router;

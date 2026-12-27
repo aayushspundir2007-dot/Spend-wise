@@ -1,0 +1,10 @@
+import { Router } from "express";
+import auth from "../middleware/auth.js";
+import { listBudgets, createBudget, deleteBudget } from "../controllers/budgetController.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+const router = Router();
+router.use(auth);
+router.get("/", asyncHandler(listBudgets));
+router.post("/", asyncHandler(createBudget));
+router.delete("/:id", asyncHandler(deleteBudget));
+export default router;
